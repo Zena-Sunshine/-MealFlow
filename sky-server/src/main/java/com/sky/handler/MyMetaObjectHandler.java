@@ -33,11 +33,11 @@ public class MyMetaObjectHandler implements MetaObjectHandler {
     public void updateFill(MetaObject metaObject) {
         // 填充 updateTime：更新时的当前时间
         this.strictUpdateFill(metaObject, "updateTime", LocalDateTime.class, LocalDateTime.now());
-
         // 填充 updateUser：更新时的当前登录用户ID
         Long currentUserId = BaseContext.getCurrentId();
         this.strictUpdateFill(metaObject, "updateUser", Long.class, currentUserId);
     }
+
 
 
 }
