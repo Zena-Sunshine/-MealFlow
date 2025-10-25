@@ -94,4 +94,44 @@ public class DishServiceImpl extends ServiceImpl<DishMapper,Dish> implements Dis
         dishMapper.deleteBatchIds(ids);
         dishFlavorMapper.deleteBatchIds(ids);
     }
+
+    /**
+     * 根据id查询口味
+     * @param id
+     * @return
+     */
+    @Override
+    public List<DishFlavor> getFlavors(Long id) {
+        List<DishFlavor> dishFlavors = dishFlavorMapper.getFlavors(id);
+        return dishFlavors;
+    }
+
+    @Override
+    public void updateWithFlavor(DishDTO dishDTO) {
+        Dish dish = new Dish();
+        BeanUtils.copyProperties(dishDTO,dish);
+        dishMapper.updateById(dish);
+        Long dishId = dishDTO.getId();
+        dishFlavorMapper.deleteByDishId(dishId);
+        List<DishFlavor> flavors = dishDTO.getFlavors();
+        if (flavors != null && flavors.size() > 0) {
+            flavors.forEach(dishFlavor -> {
+                dishFlavor.setDishId(dishId);
+            });
+            dishFlavorMapper.insertBatch(flavors);
+        }
+    }
+
+    /**
+     * 根据分类id查询菜品
+     * @param categoryId
+     * @return
+     */
+    public List<Dish> list(Long categoryId) {
+        Dish dish = Dish.builder()
+                .categoryId(categoryId)
+                .status(StatusConstant.ENABLE)
+                .build();
+        return dishMapper.list(dish);
+    }
 }
