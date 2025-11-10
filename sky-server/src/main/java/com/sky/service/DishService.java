@@ -6,6 +6,7 @@ import com.sky.dto.DishPageQueryDTO;
 import com.sky.entity.Dish;
 import com.sky.entity.DishFlavor;
 import com.sky.result.PageResult;
+import com.sky.vo.DishVO;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -33,6 +34,13 @@ public interface DishService extends IService<Dish> {
     void deleteBatch(List<Long> ids);
 
     /**
+     * 菜品起售停售
+     * @param status
+     * @param id
+     */
+    void startOrStop(Integer status, Long id);
+
+    /**
      * 根据id查询口味
      * @param dishId
      * @return
@@ -51,4 +59,12 @@ public interface DishService extends IService<Dish> {
      * @return
      */
     List<Dish> list(Long categoryId);
+
+   /**
+   * 条件查询菜品和口味
+   * @param dish
+   * @return
+   */
+   List<DishVO> listWithFlavor(Dish dish);
+
 }

@@ -10,3 +10,6 @@ sky:
     host: localhost
     port: 6379
     database: 10
+  wechat:
+    appid: wx662721438e8d7756
+    secret: eda7af097f86de6b86b7879bffc267ee
