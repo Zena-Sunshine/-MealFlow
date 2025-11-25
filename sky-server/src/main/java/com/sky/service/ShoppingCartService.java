@@ -15,6 +15,12 @@ public interface ShoppingCartService extends IService<ShoppingCart> {
     void addShoppingCart(ShoppingCartDTO shoppingCartDTO);
 
     /**
+     * 删除购物车中一个商品
+     * @param shoppingCartDTO
+     */
+    void subShoppingCart(ShoppingCartDTO shoppingCartDTO);
+
+    /**
      * 查看购物车
      * @return
      */
