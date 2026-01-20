@@ -17,4 +17,6 @@ public interface UserMapper extends BaseMapper<User> {
     User getByOpenid(String openid);
 
 
+    @Select("select * from user where id = #{id}")
+    User getById(Long userId);
 }
