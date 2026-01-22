@@ -16,8 +16,8 @@ public interface OrderMapper extends BaseMapper<Orders> {
      * 根据订单号查询订单
      * @param orderNumber
      */
-    @Select("select * from orders where number = #{orderNumber}")
-    Orders getByNumber(String orderNumber);
+    @Select("select * from orders where number = #{orderNumber} and user_id = #{userId}")
+    Orders getByNumberAndUserID(String orderNumber,long userId);
 
     /**
      * 修改订单信息

@@ -24,6 +24,7 @@ import com.sky.vo.OrderStatisticsVO;
 import com.sky.vo.OrderSubmitVO;
 
 import com.sky.vo.OrderVO;
+import com.sky.websocket.WebSocketServer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,10 +46,10 @@ import java.util.stream.Collectors;
 public class OrderServiceImpl extends ServiceImpl<OrderMapper, Orders> implements OrderService {
 
 
-    @Value("${sky.shop.address}")
+    //@Value("${sky.shop.address}")
     private String shopAddress;
 
-    @Value("${sky.baidu.ak}")
+    //@Value("${sky.baidu.ak}")
     private String ak;
     @Autowired
     private OrderMapper orderMapper;
@@ -62,6 +63,8 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Orders> implement
     private UserMapper userMapper;
     @Autowired
     private WeChatPayUtil weChatPayUtil;
+    @Autowired
+    private WebSocketServer webSocketServer;
     /**
      * 用户下单
      * @param ordersSubmitDTO
@@ -76,7 +79,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Orders> implement
         if (addressBook == null) {
             throw new AddressBookBusinessException(MessageConstant.ADDRESS_BOOK_IS_NULL);
         }
-        checkOutOfRange(addressBook.getCityName()+addressBook.getDistrictName()+ addressBook.getDetail());
+        //checkOutOfRange(addressBook.getCityName()+addressBook.getDistrictName()+ addressBook.getDetail());
         Long userId = BaseContext.getCurrentId();
         ShoppingCart shoppingCart = new ShoppingCart();
         shoppingCart.setUserId(userId);
@@ -154,7 +157,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Orders> implement
     public void paySuccess(String outTradeNo) {
 
         // 根据订单号查询订单
-        Orders ordersDB = orderMapper.getByNumber(outTradeNo);
+        Orders ordersDB = orderMapper.getByNumberAndUserID(outTradeNo,BaseContext.getCurrentId());
 
         // 根据订单id更新订单的状态、支付方式、支付状态、结账时间
         Orders orders = Orders.builder()
@@ -165,6 +168,14 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Orders> implement
                 .build();
 
         orderMapper.update(orders);
+
+        Map map = new HashMap();
+        map.put("type",1);
+        map.put("orderId",ordersDB.getId());
+        map.put("content","订单号：" + outTradeNo);
+        String json = JSON.toJSONString(map);
+        webSocketServer.sendToAllClient(json);
+
     }
 
     /**
@@ -403,7 +414,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Orders> implement
 
         //支付状态
         Integer payStatus = ordersDB.getPayStatus();
-        if (payStatus == Orders.PAID) {
+       /* if (payStatus == Orders.PAID) {
             //用户已支付，需要退款
             String refund = weChatPayUtil.refund(
                     ordersDB.getNumber(),
@@ -411,7 +422,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Orders> implement
                     new BigDecimal(0.01),
                     new BigDecimal(0.01));
             log.info("申请退款：{}", refund);
-        }
+        }*/
 
         // 拒单需要退款，根据订单id更新订单状态、拒单原因、取消时间
         Orders orders = new Orders();
@@ -433,7 +444,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Orders> implement
 
         //支付状态
         Integer payStatus = ordersDB.getPayStatus();
-        if (payStatus == 1) {
+       /* if (payStatus == 1) {
             //用户已支付，需要退款
             String refund = weChatPayUtil.refund(
                     ordersDB.getNumber(),
@@ -441,7 +452,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Orders> implement
                     new BigDecimal(0.01),
                     new BigDecimal(0.01));
             log.info("申请退款：{}", refund);
-        }
+        }*/
 
         // 管理端取消订单需要退款，根据订单id更新订单状态、取消原因、取消时间
         Orders orders = new Orders();
